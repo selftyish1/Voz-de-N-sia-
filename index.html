@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voz de Nísia - Fiscalização e Zeladoria Comunitária</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- TOPO / CABEÇALHO -->
+  <header class="bg-emerald-800 text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">📢</span>
+        <div>
+          <h1 class="text-xl font-bold leading-tight">Voz de Nísia</h1>
+          <p class="text-xs text-emerald-200">Painel Comunitário de Zeladoria • Nísia Floresta / RN</p>
+        </div>
+      </div>
+      <button onclick="abrirModal()" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-semibold px-4 py-2 rounded-lg text-sm shadow transition flex items-center gap-2">
+        <span>+</span> Fazer Relato
+      </button>
+    </div>
+  </header>
+
+  <!-- BANNER / RESUMO -->
+  <section class="bg-emerald-900 text-white py-8 px-4 border-b border-emerald-950">
+    <div class="max-w-6xl mx-auto">
+      <div class="max-w-2xl">
+        <h2 class="text-2xl font-bold mb-2">Fiscalize e melhore nossa cidade</h2>
+        <p class="text-emerald-100 text-sm leading-relaxed mb-6">
+          Espaço independente para os moradores de Nísia Floresta relatarem problemas de saneamento, ruas esburacadas, iluminação e serviços públicos.
+        </p>
+      </div>
+
+      <!-- Métricas Rápidas -->
+      <div class="grid grid-cols-3 gap-3 max-w-lg">
+        <div class="bg-emerald-800/80 p-3 rounded-lg border border-emerald-700/60 text-center">
+          <span id="total-abertos" class="block text-2xl font-bold text-rose-300">0</span>
+          <span class="text-xs text-emerald-200">Em Aberto</span>
+        </div>
+        <div class="bg-emerald-800/80 p-3 rounded-lg border border-emerald-700/60 text-center">
+          <span id="total-notificados" class="block text-2xl font-bold text-amber-300">0</span>
+          <span class="text-xs text-emerald-200">Notificados</span>
+        </div>
+        <div class="bg-emerald-800/80 p-3 rounded-lg border border-emerald-700/60 text-center">
+          <span id="total-resolvidos" class="block text-2xl font-bold text-emerald-300">0</span>
+          <span class="text-xs text-emerald-200">Resolvidos</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILTROS E CONTEÚDO PRINCIPAL -->
+  <main class="max-w-6xl mx-auto px-4 py-6 flex-1 w-full">
+    
+    <!-- Barra de Filtros -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+      <div class="flex flex-col sm:flex-row gap-2 flex-1">
+        <!-- Filtro Bairro -->
+        <select id="filtro-bairro" onchange="filtrarRelatos()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-emerald-600">
+          <option value="todos">Todos os Bairros / Regiões</option>
+          <option value="Centro">Centro</option>
+          <option value="Barreta">Praia de Barreta</option>
+          <option value="Camurupim">Praia de Camurupim</option>
+          <option value="Tabatinga">Praia de Tabatinga</option>
+          <option value="Lagoa de Arituba">Lagoa de Arituba</option>
+          <option value="Lagoa do Bonfim">Lagoa do Bonfim</option>
+          <option value="Quilombo Capoeiras">Quilombo Capoeiras</option>
+          <option value="Alcaçuz">Alcaçuz</option>
+          <option value="Campo de Santana">Campo de Santana</option>
+          <option value="Alto de Santana">Alto de Santana</option>
+          <option value="Mazapas">Mazapas</option>
+          <option value="Tororó">Tororó</option>
+        </select>
+
+        <!-- Filtro Categoria -->
+        <select id="filtro-categoria" onchange="filtrarRelatos()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-emerald-600">
+          <option value="todas">Todas as Categorias</option>
+          <option value="Saneamento / Esgoto">Saneamento / Esgoto</option>
+          <option value="Ruas e Buracos">Ruas e Buracos</option>
+          <option value="Iluminação Pública">Iluminação Pública</option>
+          <option value="Coleta de Lixo">Coleta de Lixo</option>
+          <option value="Saúde / Postos">Saúde / Postos</option>
+          <option value="Outros">Outros</option>
+        </select>
+
+        <!-- Filtro Status -->
+        <select id="filtro-status" onchange="filtrarRelatos()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-emerald-600">
+          <option value="todos">Todos os Status</option>
+          <option value="aberto">🔴 Em Aberto</option>
+          <option value="notificado">🟡 Notificado</option>
+          <option value="resolvido">🟢 Resolvido</option>
+        </select>
+      </div>
+
+      <button onclick="limparFiltros()" class="text-xs text-slate-500 hover:text-emerald-700 underline text-center">
+        Limpar filtros
+      </button>
+    </div>
+
+    <!-- Lista de Relatos -->
+    <div id="grid-relatos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Inserido dinamicamente via JavaScript -->
+    </div>
+
+    <!-- Mensagem de lista vazia -->
+    <div id="vazio" class="hidden text-center py-12">
+      <p class="text-4xl mb-2">🔍</p>
+      <h3 class="text-lg font-bold text-slate-700">Nenhum relato encontrado</h3>
+      <p class="text-slate-500 text-sm">Tente remover alguns filtros ou seja o primeiro a relatar um problema nesta área.</p>
+    </div>
+
+  </main>
+
+  <!-- MODAL DE CADASTRO DE RELATO -->
+  <div id="modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl my-8 relative">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-200 mb-4">
+        <h3 class="text-lg font-bold text-slate-800">Publicar Novo Relato</h3>
+        <button onclick="fecharModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+      </div>
+
+      <form id="form-relato" onsubmit="salvarRelato(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Título resumido do problema *</label>
+          <input type="text" id="titulo" required placeholder="Ex.: Cratera na entrada principal de Barreta" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Bairro / Região *</label>
+            <select id="bairro" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
+              <option value="">Selecione...</option>
+              <option value="Centro">Centro</option>
+              <option value="Barreta">Praia de Barreta</option>
+              <option value="Camurupim">Praia de Camurupim</option>
+              <option value="Tabatinga">Praia de Tabatinga</option>
+              <option value="Lagoa de Arituba">Lagoa de Arituba</option>
+              <option value="Lagoa do Bonfim">Lagoa do Bonfim</option>
+              <option value="Quilombo Capoeiras">Quilombo Capoeiras</option>
+              <option value="Alcaçuz">Alcaçuz</option>
+              <option value="Campo de Santana">Campo de Santana</option>
+              <option value="Alto de Santana">Alto de Santana</option>
+              <option value="Mazapas">Mazapas</option>
+              <option value="Tororó">Tororó</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria *</label>
+            <select id="categoria" required class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
+              <option value="">Selecione...</option>
+              <option value="Saneamento / Esgoto">Saneamento / Esgoto</option>
+              <option value="Ruas e Buracos">Ruas e Buracos</option>
+              <option value="Iluminação Pública">Iluminação Pública</option>
+              <option value="Coleta de Lixo">Coleta de Lixo</option>
+              <option value="Saúde / Postos">Saúde / Postos</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Endereço / Ponto de Referência *</label>
+          <input type="text" id="endereco" required placeholder="Ex.: Próximo à pracinha / mercadinho" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Descrição do Problema *</label>
+          <textarea id="descricao" required rows="3" placeholder="Descreva há quanto tempo ocorre e como afeta os moradores..." class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-600 outline-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Foto do Problema (Opcional)</label>
+          <input type="file" id="foto" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+        </div>
+
+        <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2">
+          <div class="flex items-center gap-2">
+            <input type="checkbox" id="anonimo" checked class="rounded text-emerald-600 focus:ring-emerald-500">
+            <label for="anonimo" class="text-xs text-slate-700 font-medium">Publicar como anônimo (recomendado)</label>
+          </div>
+          <div id="campo-autor" class="hidden">
+            <input type="text" id="autor" placeholder="Seu nome completo" class="w-full border border-slate-300 rounded p-1.5 text-xs">
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="fecharModal()" class="px-4 py-2 border border-slate-300 text-slate-600 rounded-lg text-sm hover:bg-slate-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-sm font-semibold shadow">Enviar Relato</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- RODAPÉ -->
+  <footer class="bg-slate-900 text-slate-400 py-6 text-center text-xs mt-12">
+    <div class="max-w-6xl mx-auto px-4">
+      <p class="mb-1"><strong>Voz de Nísia</strong> • Plataforma comunitária independente de cidadania.</p>
+      <p>Este site não possui vínculo oficial com a Prefeitura de Nísia Floresta, CAERN ou órgãos estaduais.</p>
+    </div>
+  </footer>
+
+  <!-- LÓGICA JAVASCRIPT -->
+  <script>
+    // DADOS INICIAIS DE EXEMPLO
+    const dadosIniciais = [
+      {
+        id: "1",
+        titulo: "Esgoto a céu aberto escorrendo para a via",
+        bairro: "Barreta",
+        categoria: "Saneamento / Esgoto",
+        endereco: "Rua do Pescador, próximo à descida da praia",
+        descricao: "Forte odor no local há mais de duas semanas. Moradores e turistas têm dificuldade de transitar e há risco de contaminação.",
+        status: "aberto",
+        autor: "Morador de Barreta (Anônimo)",
+        data: "10/05/2024",
+        imagem: "https://images.unsplash.com/photo-1598971861713-54ad16a7e72e?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "2",
+        titulo: "Via vicinal cheia de buracos e lama após chuvas",
+        bairro: "Quilombo Capoeiras",
+        categoria: "Ruas e Buracos",
+        endereco: "Estrada principal de acesso à comunidade",
+        descricao: "Transporte escolar e vans não conseguem passar. Os buracos aumentaram muito e o tráfego de pedestres está comprometido.",
+        status: "notificado",
+        autor: "Comunidade Capoeiras",
+        data: "08/05/2024",
+        imagem: "https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "3",
+        titulo: "Poste com lâmpada queimada há mais de 1 mês",
+        bairro: "Centro",
+        categoria: "Iluminação Pública",
+        endereco: "Rua Coronel José de Araújo",
+        descricao: "Trecho muito escuro no período da noite, gerando insegurança para quem volta do trabalho ou da escola.",
+        status: "resolvido",
+        autor: "Morador do Centro",
+        data: "01/05/2024",
+        imagem: "https://images.unsplash.com/photo-1509114397022-ed747cca3f65?auto=format&fit=crop&w=600&q=80"
+      }
+    ];
+
+    // Carregar ou inicializar relatos
+    function obterRelatos() {
+      const salvos = localStorage.getItem("relatos_nisia");
+      if (!salvos) {
+        localStorage.setItem("relatos_nisia", JSON.stringify(dadosIniciais));
+        return dadosIniciais;
+      }
+      return JSON.parse(salvos);
+    }
+
+    // Atualizar métricas do banner
+    function atualizarMetricas(relatos) {
+      document.getElementById("total-abertos").innerText = relatos.filter(r => r.status === "aberto").length;
+      document.getElementById("total-notificados").innerText = relatos.filter(r => r.status === "notificado").length;
+      document.getElementById("total-resolvidos").innerText = relatos.filter(r => r.status === "resolvido").length;
+    }
+
+    // Renderizar lista de relatos na tela
+    function renderizar(relatos) {
+      const container = document.getElementById("grid-relatos");
+      const vazio = document.getElementById("vazio");
+      container.innerHTML = "";
+
+      if (relatos.length === 0) {
+        vazio.classList.remove("hidden");
+        return;
+      } else {
+        vazio.classList.add("hidden");
+      }
+
+      relatos.forEach(item => {
+        let statusBadge = "";
+        if (item.status === "aberto") {
+          statusBadge = '<span class="bg-rose-100 text-rose-700 text-xs px-2.5 py-1 rounded-full font-semibold border border-rose-200">🔴 Em Aberto</span>';
+        } else if (item.status === "notificado") {
+          statusBadge = '<span class="bg-amber-100 text-amber-800 text-xs px-2.5 py-1 rounded-full font-semibold border border-amber-200">🟡 Notificado</span>';
+        } else {
+          statusBadge = '<span class="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-1 rounded-full font-semibold border border-emerald-200">🟢 Resolvido</span>';
+        }
+
+        const textoWhats = encodeURIComponent(`🚨 Relato em Nísia Floresta (${item.bairro}): "${item.titulo}". Veja mais no portal comunitário.`);
+        const linkWhats = `https://api.whatsapp.com/send?text=${textoWhats}`;
+
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col justify-between hover:shadow-md transition";
+        card.innerHTML = `
+          <div>
+            ${item.imagem ? `<div class="h-44 w-full bg-slate-200 overflow-hidden"><img src="${item.imagem}" alt="Foto do problema" class="w-full h-full object-cover"></div>` : ''}
+            <div class="p-4">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">${item.bairro}</span>
+                ${statusBadge}
+              </div>
+              <h4 class="font-bold text-slate-800 text-base mb-1">${item.titulo}</h4>
+              <p class="text-xs text-slate-400 mb-2">📍 ${item.endereco}</p>
+              <p class="text-sm text-slate-600 line-clamp-3 mb-3">${item.descricao}</p>
+              <div class="text-xs text-slate-400 border-t border-slate-100 pt-2 flex justify-between">
+                <span>Por: ${item.autor}</span>
+                <span>${item.data}</span>
+              </div>
+            </div>
+          </div>
+          <div class="bg-slate-50 px-4 py-2.5 border-t border-slate-200 flex justify-between items-center text-xs">
+            <span class="font-medium text-slate-500">${item.categoria}</span>
+            <a href="${linkWhats}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:text-emerald-900 font-semibold flex items-center gap-1">
+              Compartilhar no WhatsApp
+            </a>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Filtrar relatos
+    function filtrarRelatos() {
+      const bairro = document.getElementById("filtro-bairro").value;
+      const categoria = document.getElementById("filtro-categoria").value;
+      const status = document.getElementById("filtro-status").value;
+
+      let lista = obterRelatos();
+
+      if (bairro !== "todos") {
+        lista = lista.filter(r => r.bairro === bairro);
+      }
+      if (categoria !== "todas") {
+        lista = lista.filter(r => r.categoria === categoria);
+      }
+      if (status !== "todos") {
+        lista = lista.filter(r => r.status === status);
+      }
+
+      renderizar(lista);
+    }
+
+    function limparFiltros() {
+      document.getElementById("filtro-bairro").value = "todos";
+      document.getElementById("filtro-categoria").value = "todas";
+      document.getElementById("filtro-status").value = "todos";
+      filtrarRelatos();
+    }
+
+    // Modal
+    function abrirModal() {
+      document.getElementById("modal").classList.remove("hidden");
+      document.getElementById("modal").classList.add("flex");
+    }
+
+    function fecharModal() {
+      document.getElementById("modal").classList.add("hidden");
+      document.getElementById("modal").classList.remove("flex");
+      document.getElementById("form-relato").reset();
+    }
+
+    // Controle de anonimato
+    document.getElementById("anonimo").addEventListener("change", function(e) {
+      const campo = document.getElementById("campo-autor");
+      if (e.target.checked) {
+        campo.classList.add("hidden");
+      } else {
+        campo.classList.remove("hidden");
+      }
+    });
+
+    // Salvar Novo Relato
+    function salvarRelato(e) {
+      e.preventDefault();
+
+      const titulo = document.getElementById("titulo").value;
+      const bairro = document.getElementById("bairro").value;
+      const categoria = document.getElementById("categoria").value;
+      const endereco = document.getElementById("endereco").value;
+      const descricao = document.getElementById("descricao").value;
+      const isAnonimo = document.getElementById("anonimo").checked;
+      const autorDigitado = document.getElementById("autor").value;
+      const fileInput = document.getElementById("foto");
+
+      const autorFinal = isAnonimo ? `Morador de ${bairro} (Anônimo)` : (autorDigitado || "Morador");
+      const hoje = new Date().toLocaleDateString("pt-BR");
+
+      function gravar(imagemBase64) {
+        const novoRelato = {
+          id: Date.now().toString(),
+          titulo,
+          bairro,
+          categoria,
+          endereco,
+          descricao,
+          status: "aberto",
+          autor: autorFinal,
+          data: hoje,
+          imagem: imagemBase64 || null
+        };
+
+        const lista = obterRelatos();
+        lista.unshift(novoRelato);
+        localStorage.setIte
